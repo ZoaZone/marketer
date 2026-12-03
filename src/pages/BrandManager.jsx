@@ -3,6 +3,7 @@ import { useOutletContext, useNavigate } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 // Standard relative path module fallback mapping
 import { base44 } from "../api/base44Client";
+import { uploadViaGateway } from "../lib/gatewayUpload";
 import { mine } from "../utils/scope";
 import {
   Building2, Plus, Pencil, Trash2,
@@ -115,7 +116,7 @@ export default function BrandManager() {
     if (!file) return;
     setUploading(true);
     try {
-      const res = await base44.integrations.Core.UploadFile({ file });
+      const res = await uploadViaGateway({ file });
       const targetUrl = res?.file_url || res?.url || (typeof res === "string" ? res : "");
       
       if (!targetUrl) throw new Error("Could not parse file URL from upload response.");

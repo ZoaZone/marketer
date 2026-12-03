@@ -1,4 +1,5 @@
 import { base44 } from "@/api/base44Client";
+import { uploadViaGateway } from "@/lib/gatewayUpload";
 
 // Short-lived cache for the account-wide "preferred platform model" setting
 // (Settings > AI Provider), so generateText() doesn't fetch the user record
@@ -90,7 +91,7 @@ export async function generateImage({ prompt, platform = "General", dimensions =
 
 /** Upload a File/Blob and get back a persistent, shareable URL. */
 export async function uploadFile(file) {
-  const res = await base44.integrations.Core.UploadFile({ file });
+  const res = await uploadViaGateway({ file });
   return res?.file_url ?? res?.url ?? (typeof res === "string" ? res : "");
 }
 

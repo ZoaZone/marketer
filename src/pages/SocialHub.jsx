@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from "react";
 import { useOutletContext, useNavigate, Link } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
+import { uploadViaGateway } from "@/lib/gatewayUpload";
 import { mine } from "@/utils/scope";
 import {
   Share2, Plus, Calendar, Clock, Loader2, X,
@@ -195,7 +196,7 @@ export default function SocialHub() {
     setUploading(true);
     try {
       const preview = URL.createObjectURL(file);
-      const res = await base44.integrations.Core.UploadFile({ file });
+      const res = await uploadViaGateway({ file });
       const url = res?.file_url || res?.url || preview;
       setWiz(w => ({
         ...w,

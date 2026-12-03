@@ -2,6 +2,7 @@ import { useState, useRef } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, Upload, User, Lock, ArrowRight, Loader2, CheckCircle2, Sparkles, Image, Video, Mail, GitBranch, Share2, BarChart3, Zap } from "lucide-react";
 import { base44 } from "@/api/base44Client";
+import { uploadViaGateway } from "@/lib/gatewayUpload";
 import { useSeo, SEO } from "@/lib/seo";
 import { planPrice } from "@/lib/geoPricing";
 
@@ -43,7 +44,7 @@ export default function FreeTrial() {
     if (!file) return;
     setUploading(true);
     try {
-      const { file_url } = await base44.integrations.Core.UploadFile({ file });
+      const { file_url } = await uploadViaGateway({ file });
       setProfile(p => ({ ...p, logo_url: file_url }));
     } catch {
       // Don't fall back to a blob: preview — it only resolves in this tab
@@ -60,12 +61,10 @@ export default function FreeTrial() {
     setStep("saving");
     // Save as a beta request / lead
     try {
-      await base44.integrations.Core.SendEmail({
-        to: "care@digitalstudios.app",
-        subject: `New Free Trial Profile: ${profile.business_name}`,
-        body: `Business: ${profile.business_name}\nOwner: ${profile.owner_name}\nEmail: ${profile.email}\nPhone: ${profile.phone}\nIndustry: ${profile.industry}\nWebsite: ${profile.website}\nTagline: ${profile.tagline}\nDescription: ${profile.description}`,
-      });
-    } catch {}
+      await base44.functions.invoke("submitFreeTrialLead", profile);
+    } catch (err) {
+      console.error("submitFreeTrialLead failed:", err?.message || err);
+    }
     setTimeout(() => setStep("done"), 1500);
   };
 
